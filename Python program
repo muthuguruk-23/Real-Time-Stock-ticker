@@ -1,0 +1,38 @@
+import yfinance as yf
+import pandas as pd
+import time
+from tabulate import tabulate
+import os
+
+# List of stock tickers (you can add more)
+TICKERS = ["AAPL", "GOOGL", "MSFT", "TSLA", "AMZN", "NVDA"]
+
+def get_stock_data():
+    """Fetches current stock data for the list of tickers."""
+    data = []
+    for ticker in TICKERS:
+        stock = yf.Ticker(ticker)
+        info = stock.history(period="1d", interval="1m")
+        if not info.empty:
+            latest = info.tail(1)
+            price = latest["Close"].values[0]
+            change = ((price - info["Close"].values[0]) / info["Close"].values[0]) * 100
+            data.append([ticker, f"${price:.2f}", f"{change:.2f}%"])
+    return data
+
+def display_ticker():
+    """Displays real-time updating stock ticker in the terminal."""
+    while True:
+        os.system("cls" if os.name == "nt" else "clear")  # Clear console
+        print("📈 REAL-TIME STOCK TICKER\n")
+        data = get_stock_data()
+        if data:
+            df = pd.DataFrame(data, columns=["Ticker", "Price", "Change %"])
+            print(tabulate(df, headers="keys", tablefmt="fancy_grid", showindex=False))
+        else:
+            print("No data available. Please check your internet connection.")
+        
+        time.sleep(10)  # Refresh every 10 seconds
+
+if __name__ == "__main__":
+    display_ticker()
